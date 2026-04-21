@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+      - PROJECTS_BASE_DIR=/var/www/html
+      - JWT_SECRET=${JWT_SECRET}
+      - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET}
+      - DEFAULT_ADMIN_USER=admin
+      - DEFAULT_ADMIN_PASSWORD=${DEFAULT_ADMIN_PASSWORD}
+    volumes:
+      - projects:/var/www/html
+    restart: unless-stopped
+    networks:
+      - deploymaster
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://backend:3001
+      - NEXT_PUBLIC_PROJECTS_DIR=/var/www/html
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - deploymaster
+
+volumes:
+  projects:
+
+networks:
+  deploymaster:
+    driver: bridge
